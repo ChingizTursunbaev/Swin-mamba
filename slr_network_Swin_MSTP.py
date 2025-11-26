@@ -12,7 +12,8 @@ from modules import BiLSTMLayer
 from modules.tconv import TemporalConv
 from modules.tconv_MS import MultiScale_TemporalConv
 import modules.swin as swin
-
+# ADDED by CHINGIZ: disable cudnn to avoid potential issues
+torch.backends.cudnn.enabled = False
 
 class Identity(nn.Module):
     def __init__(self):
@@ -45,9 +46,11 @@ class SLRModel(nn.Module):
         self.num_classes = num_classes
         self.loss_weights = loss_weights
         self.conv2d = getattr(swin, c2d_type)(pretrained=True)
- 
+        
+        # ADDED by CHINGIZ: remove head
+        self.conv2d.head = nn.Identity()
 
-        self.conv1d_MS = MultiScale_TemporalConv(in_channels=384, out_channels=402, kernel_size=kernel_size, stride=stride, dilations=dilations,
+        self.conv1d_MS = MultiScale_TemporalConv(in_channels=768, out_channels=402, kernel_size=kernel_size, stride=stride, dilations=dilations,
                                             residual=False )
         self.conv1d = TemporalConv(input_size=402,
                                    hidden_size=hidden_size,
@@ -95,6 +98,8 @@ class SLRModel(nn.Module):
         
         conv1dMS_outputs = self.conv1d_MS(framewise)
         conv1d_outputs = self.conv1d(conv1dMS_outputs, len_x)
+        
+        
         x = conv1d_outputs['visual_feat']
         lgt = conv1d_outputs['feat_len']
         tm_outputs = self.temporal_model(x, lgt)
@@ -117,7 +122,7 @@ class SLRModel(nn.Module):
     def criterion_calculation(self, ret_dict, label, label_lgt):
         loss = 0
         for k, weight in self.loss_weights.items():
-            if k == 'ConvCTC':
+            if k == 'ConvCTC': 
                 loss += weight * self.loss['CTCLoss'](ret_dict["conv_logits"].log_softmax(-1),
                                                       label.cpu().int(), ret_dict["feat_len"].cpu().int(),
                                                       label_lgt.cpu().int()).mean()

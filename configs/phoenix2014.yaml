@@ -1,0 +1,4 @@
+dataset_root: /mnt/data/phoenix-2014/phoenix-2014-multisigner/features/fullFrame-256x256px/
+dict_path: /nas/Chingiz/SLR/Swin-MSTP/preprocess/phoenix2014/gloss_dict.npy
+evaluation_dir: ./evaluation/slr_eval
+evaluation_prefix: phoenix2014-groundtruth

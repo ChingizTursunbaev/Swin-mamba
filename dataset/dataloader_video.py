@@ -156,10 +156,10 @@ if __name__ == "__main__":
     feeder = BaseFeeder()
     dataloader = torch.utils.data.DataLoader(
         dataset=feeder,
-        batch_size=1,
+        batch_size=2,
         shuffle=True,
         drop_last=True,
-        num_workers=0,
+        num_workers=10,
     )
     for data in dataloader:
         pdb.set_trace()
